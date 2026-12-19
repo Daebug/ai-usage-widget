@@ -79,7 +79,15 @@
                             Style="{StaticResource IconButtonStyle}"
                             ToolTip="Refresh now"
                             Click="RefreshBtn_Click">
-                        <TextBlock x:Name="RefreshIcon" Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                        <TextBlock x:Name="RefreshIcon"
+                                   Text="&#xE72C;"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="11"
+                                   RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <RotateTransform x:Name="RefreshRotation" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
                     </Button>
                     <Button x:Name="CompactBtn"
                             Style="{StaticResource IconButtonStyle}"

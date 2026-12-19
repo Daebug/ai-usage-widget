@@ -38,6 +38,15 @@ public sealed class UsageAggregator : IDisposable
         {
             _latest[p.Provider] = ProviderSnapshot.Empty(p.Provider, p.DisplayName, ProviderStatus.Loading, "Checking…");
         }
+
+        var cached = configStore.LoadUsageCache();
+        if (cached is not null)
+        {
+            foreach (var snapshot in cached.Snapshots)
+            {
+                _latest[snapshot.Provider] = AsCached(snapshot);
+            }
+        }
     }
 
     public void Start()
@@ -171,8 +180,19 @@ public sealed class UsageAggregator : IDisposable
             .Select(p => _latest[p.Provider])
             .ToList();
 
+        _configStore.SaveUsageCache(_providers.Select(p => _latest[p.Provider]).ToList());
         SnapshotsUpdated?.Invoke(ordered);
     }
+
+    private static ProviderSnapshot AsCached(ProviderSnapshot snapshot)
+        => snapshot with
+        {
+            Status = snapshot.Status == ProviderStatus.Ok ? ProviderStatus.Stale : snapshot.Status,
+            Windows = snapshot.Windows.Select(window => window with { IsStale = true }).ToList(),
+            Message = string.IsNullOrWhiteSpace(snapshot.Message)
+                ? "Showing cached data while refreshing…"
+                : snapshot.Message
+        };
 
     public void StopWatching()
     {

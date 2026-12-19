@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using AIUsageWidget.Models;
@@ -24,6 +25,7 @@ public partial class MainWindow : Window
     private DateTimeOffset? _lastRefreshAt;
     private UpdateInfo? _availableUpdate;
     private bool _isUpdating;
+    private bool _isRefreshAnimating;
 
     public MainWindow(
         UsageAggregator aggregator,
@@ -44,20 +46,21 @@ public partial class MainWindow : Window
 
         _aggregator.SnapshotsUpdated += snapshots =>
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.BeginInvoke(() =>
             {
                 _currentSnapshots = snapshots;
                 _lastRefreshAt = DateTimeOffset.UtcNow;
-                RenderSnapshots();
+                RenderSnapshots(animate: true);
             });
         };
 
         _aggregator.RefreshStateChanged += isRefreshing =>
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.BeginInvoke(() =>
             {
                 RefreshBtn.IsEnabled = !isRefreshing;
                 HeaderStatusText.Text = isRefreshing ? "updating…" : string.Empty;
+                SetRefreshAnimation(isRefreshing);
             });
         };
 
@@ -87,6 +90,10 @@ public partial class MainWindow : Window
         }
 
         SyncMenuChecks();
+        if (!cfg.WindowVisible)
+        {
+            Hide();
+        }
     }
 
     public void ApplyConfigAppearance()
@@ -108,7 +115,25 @@ public partial class MainWindow : Window
         var cfg = _aggregator.Config;
         cfg.WindowLeft = Left;
         cfg.WindowTop = Top;
+        cfg.WindowVisible = IsVisible;
         _configStore.Save(cfg);
+    }
+
+    public void ShowWidget()
+    {
+        var cfg = _aggregator.Config;
+        cfg.WindowVisible = true;
+        _configStore.Save(cfg);
+        Show();
+        Activate();
+    }
+
+    public void HideWidget()
+    {
+        var cfg = _aggregator.Config;
+        cfg.WindowVisible = false;
+        _configStore.Save(cfg);
+        Hide();
     }
 
     public void ToggleAlwaysOnTop()
@@ -134,14 +159,14 @@ public partial class MainWindow : Window
         StartupMenuItem.IsChecked = StartupShortcutHelper.IsEnabled();
     }
 
-    private void RenderSnapshots()
+    private void RenderSnapshots(bool animate = false)
     {
         ProvidersPanel.Children.Clear();
         var compact = _aggregator.Config.CompactMode;
 
         foreach (var snap in _currentSnapshots)
         {
-            ProvidersPanel.Children.Add(BuildProviderCard(snap, compact));
+            ProvidersPanel.Children.Add(BuildProviderCard(snap, compact, animate));
         }
 
         LastCheckedText.Text = _lastRefreshAt is null
@@ -149,7 +174,7 @@ public partial class MainWindow : Window
             : $"Updated {TimeFormatter.FormatAge(_lastRefreshAt)}";
     }
 
-    private UIElement BuildProviderCard(ProviderSnapshot snap, bool compact)
+    private UIElement BuildProviderCard(ProviderSnapshot snap, bool compact, bool animate)
     {
         var card = new Border
         {
@@ -160,6 +185,18 @@ public partial class MainWindow : Window
             Padding = compact ? new Thickness(10, 7, 10, 7) : new Thickness(10, 8, 10, 9),
             Margin = new Thickness(0, 0, 0, 7)
         };
+
+        if (animate)
+        {
+            card.Opacity = 0;
+            card.RenderTransform = new TranslateTransform(0, 4);
+            card.Loaded += (_, _) =>
+            {
+                var duration = new Duration(TimeSpan.FromMilliseconds(160));
+                card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration));
+                card.RenderTransform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(4, 0, duration));
+            };
+        }
 
         var stack = new StackPanel();
         card.Child = stack;
@@ -504,6 +541,26 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SetRefreshAnimation(bool isRefreshing)
+    {
+        if (isRefreshing == _isRefreshAnimating) return;
+        _isRefreshAnimating = isRefreshing;
+
+        if (!isRefreshing)
+        {
+            RefreshRotation.BeginAnimation(RotateTransform.AngleProperty, null);
+            RefreshRotation.Angle = 0;
+            return;
+        }
+
+        RefreshRotation.BeginAnimation(
+            RotateTransform.AngleProperty,
+            new DoubleAnimation(0, 360, new Duration(TimeSpan.FromMilliseconds(700)))
+            {
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+    }
+
     public void ShowAvailableUpdate(UpdateInfo? info)
     {
         _availableUpdate = info;
@@ -603,8 +660,8 @@ public partial class MainWindow : Window
         }
         UpdateBanner.Visibility = Visibility.Collapsed;
     }
-    private void HideBtn_Click(object sender, RoutedEventArgs e) => Hide();
-    private void HideMenu_Click(object sender, RoutedEventArgs e) => Hide();
+    private void HideBtn_Click(object sender, RoutedEventArgs e) => HideWidget();
+    private void HideMenu_Click(object sender, RoutedEventArgs e) => HideWidget();
     private void QuitMenu_Click(object sender, RoutedEventArgs e) => _exitApp();
 
     private void StartupMenu_Click(object sender, RoutedEventArgs e)

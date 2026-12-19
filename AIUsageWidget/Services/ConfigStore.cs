@@ -11,6 +11,7 @@ public static class AppPaths
         "AIUsageWidget");
 
     public static string ConfigFile => Path.Combine(DataDirectory, "config.json");
+    public static string UsageCacheFile => Path.Combine(DataDirectory, "usage_cache.json");
     public static string ClaudeSnapshotFile => Path.Combine(DataDirectory, "claude_snapshot.json");
     public static string ClaudeSettingsFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -80,6 +81,36 @@ public sealed class ConfigStore
             var tmp = AppPaths.ConfigFile + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(config, JsonOptions));
             File.Move(tmp, AppPaths.ConfigFile, overwrite: true);
+        }
+        catch
+        {
+            // Best-effort persistence.
+        }
+    }
+
+    public UsageSnapshotCache? LoadUsageCache()
+    {
+        try
+        {
+            if (!File.Exists(AppPaths.UsageCacheFile)) return null;
+            var json = File.ReadAllText(AppPaths.UsageCacheFile);
+            return JsonSerializer.Deserialize<UsageSnapshotCache>(json, JsonOptions);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public void SaveUsageCache(IReadOnlyList<ProviderSnapshot> snapshots)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppPaths.DataDirectory);
+            var cache = new UsageSnapshotCache(snapshots, DateTimeOffset.UtcNow);
+            var tmp = AppPaths.UsageCacheFile + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(cache, JsonOptions));
+            File.Move(tmp, AppPaths.UsageCacheFile, overwrite: true);
         }
         catch
         {

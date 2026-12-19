@@ -46,6 +46,7 @@ public sealed class AppConfig
 {
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
+    public bool WindowVisible { get; set; } = true;
     public bool AlwaysOnTop { get; set; } = true;
     public bool CompactMode { get; set; }
     public double Opacity { get; set; } = 0.96;
@@ -67,3 +68,7 @@ public sealed class AppConfig
         _ => true
     };
 }
+
+public sealed record UsageSnapshotCache(
+    IReadOnlyList<ProviderSnapshot> Snapshots,
+    DateTimeOffset CachedAt);

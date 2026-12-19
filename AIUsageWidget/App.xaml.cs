@@ -174,12 +174,11 @@ public partial class App : Application
     {
         if (_mainWindow.IsVisible)
         {
-            _mainWindow.Hide();
+            _mainWindow.HideWidget();
         }
         else
         {
-            _mainWindow.Show();
-            _mainWindow.Activate();
+            _mainWindow.ShowWidget();
         }
     }
 
