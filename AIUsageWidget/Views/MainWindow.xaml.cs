@@ -48,9 +48,11 @@ public partial class MainWindow : Window
         {
             Dispatcher.BeginInvoke(() =>
             {
+                // Fade cards in only when the provider set changes; plain data updates would otherwise blink the widget.
+                var providersChanged = !_currentSnapshots.Select(s => s.Provider).SequenceEqual(snapshots.Select(s => s.Provider));
                 _currentSnapshots = snapshots;
                 _lastRefreshAt = DateTimeOffset.UtcNow;
-                RenderSnapshots(animate: true);
+                RenderSnapshots(animate: providersChanged);
             });
         };
 
