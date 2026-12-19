@@ -17,6 +17,12 @@ No paid API keys, no external servers, no telemetry, and no reading of raw crede
 - Immediate live updates for Claude via `FileSystemWatcher` when Claude Code responds
 - Built-in Settings button to install or remove the Claude `statusLine` hook (always backs up `~/.claude/settings.json` first)
 
+## Install
+
+1. Download `AIUsageWidget.exe` from the [latest release](https://github.com/Daebug/ai-usage-widget/releases/latest).
+2. Run it and click **Yes** when asked to install. It copies itself to `%LOCALAPPDATA%\Programs\AIUsageWidget`, adds a Start Menu shortcut and appears in **Settings > Apps**. No admin rights are needed. Click **No** to keep running it as a portable EXE instead.
+3. To uninstall, use **Settings > Apps > AI Usage Widget > Uninstall**, or **Settings → Uninstall** on the widget.
+
 ## Auto-Updates (GitHub Releases)
 
 The widget automatically checks [`Daebug/ai-usage-widget`](https://github.com/Daebug/ai-usage-widget/releases) on startup and every 6 hours when online. When a new version is published, an **Update** banner appears on the card (plus a tray notification). Clicking **Update** downloads the new EXE, verifies its SHA-256 checksum, swaps binaries safely, and relaunches.
@@ -52,7 +58,7 @@ To build a **single-file portable EXE** for any other Windows x64 PC (no .NET ru
 dotnet publish AIUsageWidget\AIUsageWidget.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o dist\win-x64
 ```
 
-Copy `dist\win-x64\AIUsageWidget.exe` to the other Windows PC and run it. The Claude hook script is embedded inside the EXE, so clicking **Settings → Install Hook** works with zero extra files.
+Copy `dist\win-x64\AIUsageWidget.exe` to the other Windows PC and run it; it offers to install itself on first launch. The Claude hook script is embedded inside the EXE, so clicking **Settings → Install Hook** works with zero extra files.
 
 > **Other PC prerequisites:** For each provider's live limits to appear, that PC needs the corresponding CLI installed and signed in (`agy`, `codex`, and/or `claude`). If Windows SmartScreen warns on an unsigned EXE copied between PCs, click **More info → Run anyway** (or right-click → **Properties → Unblock**).
 >

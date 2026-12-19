@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Threading;
@@ -43,6 +44,12 @@ public partial class App : Application
             if (args.ExceptionObject is Exception ex) LogCrash(ex);
         };
 
+        if (e.Args.Contains(AppInstaller.UninstallArg, StringComparer.OrdinalIgnoreCase))
+        {
+            RunUninstallFromWindows();
+            return;
+        }
+
         _singleInstanceMutex = new Mutex(true, MutexName, out var createdNew);
         if (!createdNew)
         {
@@ -51,6 +58,8 @@ public partial class App : Application
         }
 
         _configStore = new ConfigStore();
+        if (TryInstallAndRelaunch()) return;
+
         _aggregator = new UsageAggregator(_configStore);
         _updateService = new UpdateService();
         _mainWindow = new MainWindow(
@@ -74,6 +83,113 @@ public partial class App : Application
         _mainWindow.Show();
         _aggregator.Start();
         StartUpdateLoop();
+    }
+
+    // Returns true when this process handed off to the installed copy and is shutting down.
+    private bool TryInstallAndRelaunch()
+    {
+        if (!AppInstaller.IsSingleFileBuild) return false;
+
+        if (AppInstaller.IsRunningInstalled)
+        {
+            try
+            {
+                AppInstaller.Register();
+            }
+            catch (Exception ex)
+            {
+                LogCrash(ex);
+            }
+            return false;
+        }
+
+        var cfg = _configStore.Load();
+        if (cfg.InstallPromptDismissed) return false;
+
+        var choice = MessageBox.Show(
+            "Install AI Usage Widget on this PC?\n\n" +
+            "Yes: install it for your user account and add it to the Start Menu and Settings > Apps.\n" +
+            "No: keep running this copy as a portable app.",
+            "AI Usage Widget",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question,
+            MessageBoxResult.Yes);
+
+        if (choice != MessageBoxResult.Yes)
+        {
+            cfg.InstallPromptDismissed = true;
+            _configStore.Save(cfg);
+            return false;
+        }
+
+        try
+        {
+            AppInstaller.Install();
+        }
+        catch (Exception ex)
+        {
+            LogCrash(ex);
+            MessageBox.Show(
+                $"Install failed:\n\n{ex.Message}\n\nRunning this copy as a portable app instead.",
+                "AI Usage Widget",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return false;
+        }
+
+        // Release the single-instance lock first so the installed copy can start.
+        _singleInstanceMutex?.ReleaseMutex();
+        _singleInstanceMutex?.Dispose();
+        _singleInstanceMutex = null;
+        Process.Start(new ProcessStartInfo(AppInstaller.InstalledExePath) { UseShellExecute = true });
+        Shutdown(0);
+        return true;
+    }
+
+    private void RunUninstallFromWindows()
+    {
+        var choice = MessageBox.Show(
+            "Uninstall AI Usage Widget from this PC?\n\n" +
+            "This removes the app, its Start Menu and startup shortcuts, the Claude statusLine hook " +
+            "(backs up ~/.claude/settings.json) and its settings in %LOCALAPPDATA%\\AIUsageWidget.\n\n" +
+            "Your agy, codex, and claude CLIs and account logins will NOT be touched.",
+            "Uninstall AI Usage Widget",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+
+        if (choice == MessageBoxResult.Yes)
+        {
+            // A running widget locks the EXE and would rewrite its data folder, so close it first.
+            foreach (var other in Process.GetProcessesByName("AIUsageWidget"))
+            {
+                using (other)
+                {
+                    if (other.Id == Environment.ProcessId) continue;
+                    try
+                    {
+                        other.Kill();
+                        other.WaitForExit(5000);
+                    }
+                    catch
+                    {
+                        // Already exited or not ours to stop.
+                    }
+                }
+            }
+
+            var (ok, warning) = Uninstaller.PerformUninstall(deleteExecutable: true);
+            if (!ok && !string.IsNullOrWhiteSpace(warning))
+            {
+                MessageBox.Show(
+                    $"Uninstall finished with minor warnings:\n\n{warning}",
+                    "Uninstall AI Usage Widget",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        Shutdown(0);
     }
 
     private void StartUpdateLoop()

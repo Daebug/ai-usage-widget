@@ -59,6 +59,7 @@ public sealed class AppConfig
     public bool AutoCheckUpdates { get; set; } = true;
     public string? SkippedUpdateVersion { get; set; }
     public DateTimeOffset? LastUpdateCheck { get; set; }
+    public bool InstallPromptDismissed { get; set; }
 
     public bool IsEnabled(ProviderId id) => id switch
     {

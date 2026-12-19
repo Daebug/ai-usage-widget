@@ -30,7 +30,17 @@ public static class Uninstaller
             warnings.Add($"Startup shortcut: {ex.Message}");
         }
 
-        // 3. Delete %LOCALAPPDATA%\AIUsageWidget data folder.
+        // 3. Remove Start Menu shortcut and Settings > Apps entry.
+        try
+        {
+            AppInstaller.RemoveRegistration();
+        }
+        catch (Exception ex)
+        {
+            warnings.Add($"App registration: {ex.Message}");
+        }
+
+        // 4. Delete %LOCALAPPDATA%\AIUsageWidget data folder.
         try
         {
             if (Directory.Exists(AppPaths.DataDirectory))
@@ -43,7 +53,7 @@ public static class Uninstaller
             warnings.Add($"App data folder: {ex.Message}");
         }
 
-        // 4. Schedule self-delete of AIUsageWidget.exe after process exits.
+        // 5. Schedule self-delete of AIUsageWidget.exe after process exits.
         if (deleteExecutable)
         {
             try
@@ -53,10 +63,14 @@ public static class Uninstaller
                     File.Exists(exePath) &&
                     string.Equals(Path.GetFileName(exePath), "AIUsageWidget.exe", StringComparison.OrdinalIgnoreCase))
                 {
+                    // Only the dedicated install folder is removed, never a portable copy's folder.
+                    var removeDir = AppInstaller.IsInstalledPath(exePath)
+                        ? $" & rmdir /s /q \"{AppInstaller.InstallDirectory}\""
+                        : string.Empty;
                     var psi = new ProcessStartInfo
                     {
                         FileName = "cmd.exe",
-                        Arguments = $"/c ping -n 3 127.0.0.1 >nul & del /f /q \"{exePath}\"",
+                        Arguments = $"/c ping -n 3 127.0.0.1 >nul & del /f /q \"{exePath}\"{removeDir}",
                         CreateNoWindow = true,
                         UseShellExecute = false,
                         WindowStyle = ProcessWindowStyle.Hidden

@@ -19,15 +19,21 @@ public static class StartupShortcutHelper
         var exePath = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath)) return;
 
-        var workDir = Path.GetDirectoryName(exePath) ?? string.Empty;
+        CreateShortcut(linkPath, exePath, "AI Usage Limits Desktop Widget");
+    }
+
+    public static void CreateShortcut(string linkPath, string targetExe, string description)
+    {
+        var workDir = Path.GetDirectoryName(targetExe) ?? string.Empty;
         var escapedLink = linkPath.Replace("'", "''");
-        var escapedExe = exePath.Replace("'", "''");
+        var escapedExe = targetExe.Replace("'", "''");
         var escapedDir = workDir.Replace("'", "''");
+        var escapedDesc = description.Replace("'", "''");
 
         var ps = $"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{escapedLink}');" +
                  $"$s.TargetPath='{escapedExe}';" +
                  $"$s.WorkingDirectory='{escapedDir}';" +
-                 $"$s.Description='AI Usage Limits Desktop Widget';" +
+                 $"$s.Description='{escapedDesc}';" +
                  $"$s.Save()";
 
         var psi = new ProcessStartInfo

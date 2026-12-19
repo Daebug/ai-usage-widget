@@ -186,7 +186,7 @@ public partial class SettingsWindow : Window
             "Uninstall AI Usage Widget from this PC?\n\n" +
             "This will:\n" +
             "• Remove the Claude statusLine hook (backs up ~/.claude/settings.json)\n" +
-            "• Remove the Start with Windows shortcut\n" +
+            "• Remove the Start Menu and Start with Windows shortcuts\n" +
             "• Delete %LOCALAPPDATA%\\AIUsageWidget\\ settings and cache\n" +
             "• Delete AIUsageWidget.exe after closing\n\n" +
             "Your agy, codex, and claude CLIs and account logins will NOT be touched.",
