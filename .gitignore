@@ -1,0 +1,19 @@
+# Build outputs
+bin/
+obj/
+dist/
+publish/
+*.user
+*.suo
+*.log
+*.tmp
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

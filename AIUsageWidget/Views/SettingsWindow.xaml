@@ -1,0 +1,112 @@
+<Window x:Class="AIUsageWidget.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AI Usage Widget — Settings"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="380"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#16181F"
+        Foreground="#F3F4F6"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <StackPanel Margin="20">
+        <TextBlock Text="Widget Settings"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,14" />
+
+        <TextBlock Text="Providers" FontSize="11.5" Foreground="#9CA3AF" Margin="0,0,0,6" />
+        <CheckBox x:Name="ChkAntigravity" Content="Antigravity (agy CLI)" Foreground="#F3F4F6" Margin="0,2" />
+        <CheckBox x:Name="ChkCodex" Content="ChatGPT / Codex (codex CLI)" Foreground="#F3F4F6" Margin="0,2" />
+        <CheckBox x:Name="ChkClaude" Content="Claude (Claude Code statusLine hook)" Foreground="#F3F4F6" Margin="0,2,0,14" />
+
+        <Grid Margin="0,0,0,10">
+            <TextBlock Text="Refresh interval" Foreground="#CBD5E1" FontSize="12" />
+            <TextBlock x:Name="PollValueText" HorizontalAlignment="Right" Foreground="#9CA3AF" FontSize="12" />
+        </Grid>
+        <Slider x:Name="PollSlider" Minimum="30" Maximum="300" TickFrequency="15" IsSnapToTickEnabled="True" ValueChanged="PollSlider_ValueChanged" Margin="0,0,0,12" />
+
+        <Grid Margin="0,0,0,10">
+            <TextBlock Text="Widget opacity" Foreground="#CBD5E1" FontSize="12" />
+            <TextBlock x:Name="OpacityValueText" HorizontalAlignment="Right" Foreground="#9CA3AF" FontSize="12" />
+        </Grid>
+        <Slider x:Name="OpacitySlider" Minimum="0.55" Maximum="1.0" SmallChange="0.05" LargeChange="0.1" ValueChanged="OpacitySlider_ValueChanged" Margin="0,0,0,12" />
+
+        <CheckBox x:Name="ChkAlerts" Content="Notify when quota drops below threshold" Foreground="#F3F4F6" Margin="0,0,0,6" />
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Slider x:Name="AlertSlider" Minimum="5" Maximum="40" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="AlertSlider_ValueChanged" />
+            <TextBlock x:Name="AlertValueText" Grid.Column="1" Width="40" TextAlignment="Right" Foreground="#9CA3AF" FontSize="12" VerticalAlignment="Center" />
+        </Grid>
+
+        <CheckBox x:Name="ChkAlwaysOnTop" Content="Always on top" Foreground="#F3F4F6" Margin="0,2" />
+        <CheckBox x:Name="ChkStartup" Content="Start with Windows" Foreground="#F3F4F6" Margin="0,2,0,14" />
+
+        <Border Background="#1FFFFFFF" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Connect / Sign In to Accounts" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                <TextBlock Text="Opens the official CLI installer or browser sign-in flow in PowerShell. No passwords are stored in this widget."
+                           Foreground="#9CA3AF"
+                           FontSize="10"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8" />
+                <WrapPanel>
+                    <Button x:Name="ConnectAgyBtn" Content="Antigravity" Style="{StaticResource ActionButtonStyle}" Margin="0,0,6,6" Click="ConnectAgyBtn_Click" />
+                    <Button x:Name="ConnectCodexBtn" Content="ChatGPT / Codex" Style="{StaticResource ActionButtonStyle}" Margin="0,0,6,6" Click="ConnectCodexBtn_Click" />
+                    <Button x:Name="ConnectClaudeBtn" Content="Claude Code" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" Click="ConnectClaudeBtn_Click" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Background="#1FFFFFFF" CornerRadius="8" Padding="10" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Claude Code statusLine Hook" FontWeight="SemiBold" FontSize="12" />
+                <TextBlock x:Name="HookStatusText"
+                           Foreground="#9CA3AF"
+                           FontSize="10.5"
+                           TextWrapping="Wrap"
+                           Margin="0,3,0,8" />
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="InstallHookBtn" Content="Install Hook" Style="{StaticResource ActionButtonStyle}" Click="InstallHookBtn_Click" />
+                    <Button x:Name="RemoveHookBtn" Content="Remove Hook" Style="{StaticResource ActionButtonStyle}" Margin="8,0,0,0" Click="RemoveHookBtn_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Background="#1FFFFFFF" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+            <StackPanel>
+                <Grid>
+                    <TextBlock Text="Updates (GitHub Releases)" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock x:Name="AppVersionText" HorizontalAlignment="Right" Foreground="#9CA3AF" FontSize="10.5" VerticalAlignment="Center" />
+                </Grid>
+                <CheckBox x:Name="ChkAutoUpdates" Content="Automatically check for updates when online" Foreground="#F3F4F6" FontSize="11" Margin="0,6,0,4" />
+                <TextBlock x:Name="UpdateStatusText"
+                           Foreground="#9CA3AF"
+                           FontSize="10"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8" />
+                <Button x:Name="CheckUpdatesBtn" Content="Check for Updates" Style="{StaticResource ActionButtonStyle}" HorizontalAlignment="Left" Click="CheckUpdatesBtn_Click" />
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <Button x:Name="UninstallBtn"
+                    Content="Uninstall…"
+                    Style="{StaticResource ActionButtonStyle}"
+                    Background="#3B1D22"
+                    BorderBrush="#7F1D1D"
+                    Foreground="#FCA5A5"
+                    HorizontalAlignment="Left"
+                    Click="UninstallBtn_Click" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource ActionButtonStyle}" Width="78" Click="CancelBtn_Click" />
+                <Button Content="Save" Style="{StaticResource ActionButtonStyle}" Background="#2563EB" BorderBrush="#60A5FA" Width="78" Margin="8,0,0,0" Click="SaveBtn_Click" />
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</Window>

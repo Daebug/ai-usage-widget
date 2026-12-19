@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#222736" />
+      <stop offset="55%" stop-color="#151822" />
+      <stop offset="100%" stop-color="#0E1017" />
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04" />
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#7DD3FC" />
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+    <linearGradient id="barAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#FCD34D" />
+    </linearGradient>
+    <radialGradient id="topGlow" cx="0.28" cy="0.16" r="0.65">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="24" y="24" width="464" height="464" rx="112" ry="112" fill="url(#bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" ry="112" fill="url(#topGlow)" />
+  <rect x="27" y="27" width="458" height="458" rx="109" ry="109" fill="none" stroke="url(#rim)" stroke-width="6" />
+
+  <!-- Bar 1: Antigravity (Blue) -->
+  <rect x="96" y="138" width="320" height="58" rx="29" fill="#0B0D14" />
+  <rect x="96" y="138" width="234" height="58" rx="29" fill="url(#barBlue)" />
+  <circle cx="301" cy="167" r="9" fill="#FFFFFF" fill-opacity="0.55" />
+
+  <!-- Bar 2: ChatGPT / Codex (Emerald) -->
+  <rect x="96" y="227" width="320" height="58" rx="29" fill="#0B0D14" />
+  <rect x="96" y="227" width="292" height="58" rx="29" fill="url(#barGreen)" />
+  <circle cx="359" cy="256" r="9" fill="#FFFFFF" fill-opacity="0.55" />
+
+  <!-- Bar 3: Claude (Amber) -->
+  <rect x="96" y="316" width="320" height="58" rx="29" fill="#0B0D14" />
+  <rect x="96" y="316" width="168" height="58" rx="29" fill="url(#barAmber)" />
+  <circle cx="235" cy="345" r="9" fill="#FFFFFF" fill-opacity="0.55" />
+</svg>
